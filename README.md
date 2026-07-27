@@ -1,6 +1,6 @@
 # ZTXGate
 
-Zero Trust Network Access Gateway from [Corezt](https://corezt.com).
+Zero Trust Network Access Gateway from [CoreZT](https://corezt.com/ztxgate).
 
 ## Trial
 
