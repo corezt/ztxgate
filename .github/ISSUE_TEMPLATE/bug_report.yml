@@ -1,0 +1,64 @@
+name: Bug report
+description: Report a problem with ZTX Gateway
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. For issues involving your license, credentials, or private
+        deployment details, please email support@corezt.com instead — GitHub issues are public.
+
+  - type: input
+    id: version
+    attributes:
+      label: ZTX Gateway version
+      description: Output of `dpkg -l ztxgate | tail -1` or the version shown in the admin portal.
+      placeholder: "e.g. 1.0.0"
+    validations:
+      required: true
+
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: "e.g. Ubuntu 24.04"
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the problem. What did you expect, and what did you see instead?
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Minimal steps that trigger the issue.
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: |
+        Paste relevant output from `journalctl -u ztx-gateway` or `journalctl -u ztx-admin`.
+        Please redact anything sensitive (IPs, hostnames, tokens, license IDs).
+      render: shell
+
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirmation
+      options:
+        - label: I've reviewed my logs for sensitive information before submitting.
+          required: true
