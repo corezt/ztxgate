@@ -29,7 +29,7 @@ gpg --fingerprint support@corezt.com
 gpg --verify ztxgate_<version>_amd64.deb.asc ztxgate_<version>_amd64.deb
 ```
 
-The output should include `Good signature from "Corezt Release Signing Key"`.
+The output should include `Good signature from "CoreZT Release Signing Key"`.
 
 ### Install the package
 
