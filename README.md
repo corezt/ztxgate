@@ -16,20 +16,31 @@ Grab the latest `.deb` and its detached signature (`.deb.asc`) from the
 
 ### Verify the download
 
-```bash
-# 1. Import the Corezt release signing key
-wget https://corezt.com/keys/corezt-release-key.asc
-gpg --import corezt-release-key.asc
+1. Download the Corezt release signing key from
+   [corezt.com/keys/corezt-release-key.asc](https://corezt.com/keys/corezt-release-key.asc),
+   then import it:
 
-# 2. Confirm the fingerprint matches:
-#    DD3F 5974 DBBE 79D4 8342  FBE9 2AE5 EB18 E9E8 1CC1
-gpg --fingerprint support@corezt.com
+   ```bash
+   gpg --import corezt-release-key.asc
+   ```
 
-# 3. Verify the .deb signature
-gpg --verify ztxgate_<version>_amd64.deb.asc ztxgate_<version>_amd64.deb
-```
+2. Confirm the fingerprint matches:
 
-The output should include `Good signature from "CoreZT Release Signing Key"`.
+   ```
+   DD3F 5974 DBBE 79D4 8342  FBE9 2AE5 EB18 E9E8 1CC1
+   ```
+
+   ```bash
+   gpg --fingerprint support@corezt.com
+   ```
+
+3. Verify the `.deb` signature:
+
+   ```bash
+   gpg --verify ztxgate_<version>_amd64.deb.asc ztxgate_<version>_amd64.deb
+   ```
+
+   The output should include `Good signature from "CoreZT Release Signing Key"`.
 
 ### Install the package
 
