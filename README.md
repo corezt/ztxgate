@@ -9,7 +9,7 @@ Your license file arrives by email after signup.
 
 ## Install
 
-Requires Ubuntu 24.04 (amd64).
+Requires Ubuntu 26.04.1 (amd64).
 
 Grab the latest `.deb` and its detached signature (`.deb.asc`) from the
 [Releases page](https://github.com/corezt/ztxgate/releases/latest).
