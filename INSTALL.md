@@ -73,6 +73,7 @@ The wizard contains the following steps. Prompts may vary slightly by package ve
 Provide the network details for this gateway:
 
 - **Public IP family:** select IPv4-only or dual-stack for the public-facing enrollment service. Dual-stack requires working IPv6 on the server's public interface.
+- **Enrollment TLS termination:** select native GnuTLS HTTPS on the gateway (default) or HAProxy HTTPS frontend (hybrid PQ TLS). The latter requires installing and setting up HAProxy after setup is complete, using a provided script.
 - **WireGuard endpoint:** enter the public IP address or DNS hostname that enrolled devices will use to reach the gateway.
 - **WireGuard listen port:** the default is UDP `51820`. Change it only if your network design requires a different port.
 - **Expected device count:** enter the expected number of enrolled devices (WireGuard peers), not the number of users. The wizard calculates a suitable tunnel subnet size.
