@@ -104,11 +104,11 @@ The user portal uses HTTPS by default. Its default tunnel-side address is `https
 
 **Public enrollment certificate**
 
-For a public FQDN, the wizard can request a publicly trusted certificate using ACME DNS-01. You will be asked for an ACME contact email, a supported Lego DNS provider, and the provider credentials or workload-identity details required by that provider. Credential values are entered without terminal echo and stored in a protected credentials file.
+For a public FQDN, the wizard can request a publicly trusted certificate using ACME DNS-01. You will be asked for an ACME contact email, a supported Lego DNS provider, and the provider credentials or workload-identity details required by that provider. Credential values are entered without terminal echo and stored in a protected credentials file. For the two-stage `acmedns` registration and CNAME process, see [ACME-DNS: two-stage certificate setup](#acme-dns-two-stage-certificate-setup).
 
 Where possible, delegate the `_acme-challenge` DNS name to a separate validation zone using a CNAME, and restrict the DNS API token to the records required for certificate validation. Provider-specific requirements are documented in the [Lego DNS provider documentation](https://go-acme.github.io/lego/dns/).
 
-If ACME is not configured or issuance fails, the wizard can use a certificate signed by the internal CA as a fallback. This fallback is **not publicly trusted**: external users may see a browser warning, and IdP-based SCIM provisioning will not work until a publicly trusted certificate is deployed.
+If you decline public ACME certificate issuance, the wizard can use a certificate signed by the internal CA. This certificate is **not publicly trusted**: external users may see a browser warning, and external identity providers will not accept it for SCIM. If you select public ACME issuance and it fails, setup stops; correct the DNS/provider issue and resume the same setup step rather than continuing with an internal-CA certificate.
 
 #### Step 4 — Admin portal and central management
 
@@ -127,7 +127,7 @@ Choose whether to provision a SCIM 2.0 listener for identity-provider user provi
 
 This step provisions the listener settings, certificate paths, and firewall rule. It does **not** enable SCIM provisioning itself. After setup, enable it in the admin portal under **Federation → SCIM → SCIM Provisioning** when the identity-provider integration is ready.
 
-SCIM requires a publicly trusted TLS certificate. An internal-CA fallback certificate is not accepted by external identity providers such as Microsoft Entra ID or Okta.
+SCIM requires a publicly trusted TLS certificate. The public certificate provisioned in Step 3 is shared by the enrollment endpoint and SCIM; an internal-CA certificate is not accepted by external identity providers such as Microsoft Entra ID or Okta.
 
 #### Step 6 — Database initialization
 
@@ -202,7 +202,7 @@ The wizard attempts to seed the local rollback cache with the Debian package use
 
 If the installed package includes the clientless component, the wizard offers to enable the clientless HTTPS reverse proxy. This feature requires the `clientless` license entitlement.
 
-When enabling it, provide the parent domain and launcher subdomain, then either request a wildcard certificate through ACME DNS-01 or provide an existing wildcard certificate and private key. The wizard deploys the certificate, writes the clientless environment configuration, opens TCP `443` in the host firewall, and enables the clientless service.
+When enabling it, provide the parent domain and launcher subdomain, then either request a wildcard certificate through ACME DNS-01 or provide an existing wildcard certificate and private key. The wizard deploys the certificate, writes the clientless environment configuration, opens TCP `443` in the host firewall, and enables the clientless service. For the ACME-DNS bootstrap and retry procedure, see [ACME-DNS: two-stage certificate setup](#acme-dns-two-stage-certificate-setup).
 
 If the package does not include the clientless component, this step is skipped. If the license does not include the `clientless` feature, the service may remain dormant and will not serve the public listener.
 
@@ -215,6 +215,20 @@ The wizard creates the backup encryption key if one does not already exist. It d
 ```
 
 The file is root-owned with mode `600`. **Copy the key to secure off-server storage immediately.** It is required to decrypt encrypted backups. Do not store it inside a backup or alongside the encrypted backup file. The wizard does not automatically replace an existing valid key on subsequent runs.
+
+#### ACME-DNS: two-stage certificate setup
+
+When you select `acmedns` as the Lego DNS provider, certificate setup normally takes **two runs for each ACME-DNS domain**:
+
+1. **Register and create the DNS delegation.** On the first run, Lego registers an ACME-DNS account and reports the required CNAME target (a generated hostname under `auth.acme-dns.io`). This first attempt cannot issue the certificate until the CNAME exists. Create the exact CNAME shown in the error/output: `_acme-challenge.<domain>` pointing to the generated target. ACME-DNS does not require you to enter a DNS-provider API token.
+2. **Resume and issue the certificate.** Allow the CNAME to become visible in public DNS, then run `sudo ztx-setup.sh` again and select the same step (Step 3 for the public enrollment certificate or Step 13 for the clientless wildcard certificate). Lego reuses the saved ACME-DNS registration and proceeds with DNS-01 validation. Before retrying, you can verify the CNAME with `dig +short CNAME _acme-challenge.<domain> @1.1.1.1`.
+
+The two certificate lineages have separate ACME-DNS registrations and usually require **separate CNAME records**, even when both names are in the same DNS zone:
+
+- **Enrollment and SCIM (Step 3):** the public certificate is shared by the enrollment FQDN and the SCIM listener. Create the CNAME for `_acme-challenge.<enrollment-fqdn>`.
+- **Clientless (Step 13):** create a separate CNAME for `_acme-challenge.<clientless-parent-domain>`. The clientless certificate covers both the parent name and its wildcard (`<clientless-parent-domain>` and `*.<clientless-parent-domain>`). They use the same challenge owner, so **one CNAME** is required for the parent domain—not a separate CNAME for the wildcard.
+
+The ACME-DNS account registrations are stored in `/var/lib/ztx-acme/acmedns-accounts.json`. Do not delete this file between the first and second runs; it contains the registrations needed for Lego to reuse the generated CNAME targets. If a retry still fails, compare the CNAME returned by public DNS with the exact target shown in the ACME-DNS account/output, and check that the local resolver is not returning an older cached CNAME.
 
 ### 2.4 Verify the installation
 
